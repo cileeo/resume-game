@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投简历大冒险</title>
+<style>
+/* ============================
+   全局重置 & 暗色主题
+   ============================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  background: #0b0e17;
+  color: #d1d9e6;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  line-height: 1.5;
+}
+
+/* ============================
+   游戏容器
+   ============================ */
+.game-container {
+  max-width: 680px;
+  width: 100%;
+  background: linear-gradient(145deg, #111827, #0f1421);
+  border-radius: 24px;
+  padding: 28px 24px 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.04);
+  position: relative;
+  overflow: hidden;
+}
+.game-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #22d3ee, #2dd4bf, #22d3ee);
+  opacity: 0.6;
+}
+
+/* ============================
+   标题
+   ============================ */
+.header {
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 20px;
+}
+.header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #22d3ee, #2dd4bf);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+}
+.header .subtitle {
+  font-size: 13px;
+  color: #6b7394;
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+/* ============================
+   状态栏
+   ============================ */
+.status-bar {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.status-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-width: 90px;
+  text-align: center;
+  flex: 1;
+  max-width: 140px;
+}
+.status-item .label {
+  font-size: 11px;
+  color: #6b7394;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.status-item .value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #e8edf7;
+}
+.status-item .value.danger { color: #f87171; }
+.status-item .value.warning { color: #fbbf24; }
+.status-item .value.good { color: #34d399; }
+
+/* 信心值进度条 */
+.confidence-bar-wrap, .anxiety-bar-wrap {
+  margin-top: 6px;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.confidence-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease, background 0.5s ease;
+  background: #34d399;
+}
+.anxiety-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease, background 0.4s ease;
+  background: #fbbf24;
+}
+
+/* ============================
+   今日职位卡片
+   ============================ */
+.day-section {
+  margin-bottom: 20px;
+}
+.day-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(34,211,238,0.1);
+  color: #22d3ee;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(34,211,238,0.2);
+  margin-bottom: 14px;
+}
+.day-badge .day-num {
+  background: rgba(34,211,238,0.2);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.job-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  padding: 20px;
+  transition: border-color 0.3s, transform 0.2s;
+}
+.job-card:hover {
+  border-color: rgba(34,211,238,0.15);
+}
+.job-card .job-title {
+  font-size: 14px;
+  color: #8b95b5;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+
+/* 描述列表 */
+.desc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.desc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  animation: fadeSlideIn 0.35s ease both;
+}
+.desc-item:nth-child(2) { animation-delay: 0.08s; }
+.desc-item:nth-child(3) { animation-delay: 0.16s; }
+
+.desc-item .icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.desc-item .text { flex: 1; }
+
+/* 标签颜色 */
+.desc-item.good {
+  background: rgba(52,211,153,0.08);
+  border: 1px solid rgba(52,211,153,0.15);
+  color: #a7f3d0;
+}
+.desc-item.good .icon { color: #34d399; }
+
+.desc-item.neutral {
+  background: rgba(251,191,36,0.06);
+  border: 1px solid rgba(251,191,36,0.12);
+  color: #fde68a;
+}
+.desc-item.neutral .icon { color: #fbbf24; }
+
+.desc-item.bad {
+  background: rgba(248,113,113,0.07);
+  border: 1px solid rgba(248,113,113,0.15);
+  color: #fca5a5;
+}
+.desc-item.bad .icon { color: #f87171; }
+
+/* ============================
+   按钮
+   ============================ */
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.btn {
+  flex: 1;
+  padding: 14px 0;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, #22d3ee, #2dd4bf);
+  color: #0b0e17;
+  box-shadow: 0 4px 16px rgba(34,211,238,0.2);
+}
+.btn-submit:hover:not(:disabled) {
+  box-shadow: 0 6px 28px rgba(34,211,238,0.35);
+  transform: translateY(-1px);
+}
+
+.btn-skip {
+  background: rgba(255,255,255,0.05);
+  color: #8b95b5;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.btn-skip:hover:not(:disabled) {
+  background: rgba(255,255,255,0.08);
+  color: #d1d9e6;
+}
+
+/* ============================
+   反馈区域
+   ============================ */
+.feedback {
+  margin-top: 18px;
+  padding: 14px 18px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  animation: fadeSlideIn 0.4s ease;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback .cont-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  opacity: 0.45;
+  letter-spacing: 0.5px;
+}
+
+/* 反馈区的继续按钮 */
+.btn-continue {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 1px;
+  background: rgba(255,255,255,0.08);
+  color: #d1d9e6;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.btn-continue:hover {
+  background: rgba(255,255,255,0.12);
+  transform: translateY(-1px);
+}
+.btn-continue:active {
+  transform: scale(0.98);
+}
+
+.feedback.success {
+  background: rgba(52,211,153,0.08);
+  border: 1px solid rgba(52,211,153,0.2);
+  color: #a7f3d0;
+}
+.feedback.fail {
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.2);
+  color: #fca5a5;
+}
+.feedback.skip {
+  background: rgba(148,163,184,0.06);
+  border: 1px solid rgba(148,163,184,0.12);
+  color: #94a3b8;
+}
+.feedback .fb-icon { margin-right: 8px; }
+.feedback .fb-detail { margin-top: 4px; font-size: 13px; opacity: 0.8; }
+
+/* ============================
+   Offers 列表
+   ============================ */
+.offers-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.offers-section .section-title {
+  font-size: 13px;
+  color: #6b7394;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.offers-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.offer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  animation: fadeSlideIn 0.3s ease;
+}
+.offer-chip .star {
+  color: #fbbf24;
+  font-size: 12px;
+}
+.offer-chip .rating {
+  font-weight: 700;
+  font-size: 12px;
+}
+.offer-chip.excellent { border-color: rgba(34,211,238,0.3); }
+.offer-chip.good { border-color: rgba(52,211,153,0.3); }
+.offer-chip.mediocre { border-color: rgba(251,191,36,0.3); }
+.offer-chip.poor { border-color: rgba(248,113,113,0.3); }
+
+/* ============================
+   开始 / 结局 屏幕
+   ============================ */
+.screen {
+  text-align: center;
+  padding: 40px 20px;
+}
+.screen .big-icon { font-size: 64px; margin-bottom: 16px; }
+.screen h2 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.screen p {
+  color: #8b95b5;
+  font-size: 15px;
+  max-width: 420px;
+  margin: 0 auto 24px;
+}
+.screen .btn-start {
+  display: inline-block;
+  padding: 16px 48px;
+  background: linear-gradient(135deg, #22d3ee, #2dd4bf);
+  color: #0b0e17;
+  border: none;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 2px;
+  box-shadow: 0 4px 24px rgba(34,211,238,0.25);
+}
+.screen .btn-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 36px rgba(34,211,238,0.4);
+}
+.screen .btn-start:active { transform: scale(0.97); }
+
+/* ============================
+   选择阶段 — 焦虑爆表后选 Offer
+   ============================ */
+.choice-container {
+  text-align: center;
+  padding: 20px 16px 24px;
+}
+.choice-container .big-icon { font-size: 56px; margin-bottom: 12px; }
+.choice-container h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; color: #f87171; }
+.choice-container p { color: #8b95b5; font-size: 14px; margin-bottom: 20px; }
+.choice-offers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.choice-offer-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+.choice-offer-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(34,211,238,0.3);
+  transform: translateY(-1px);
+}
+.choice-offer-card:active {
+  transform: scale(0.98);
+}
+.choice-offer-score {
+  font-size: 28px;
+  font-weight: 800;
+  min-width: 56px;
+  text-align: center;
+}
+.choice-offer-score.high { color: #22d3ee; }
+.choice-offer-score.mid  { color: #fbbf24; }
+.choice-offer-score.low  { color: #f87171; }
+.choice-offer-info { flex: 1; }
+.choice-offer-company { font-size: 15px; font-weight: 600; color: #e8edf7; }
+.choice-offer-meta { font-size: 12px; color: #6b7394; margin-top: 2px; }
+.choice-offer-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  letter-spacing: 0.5px;
+}
+.choice-offer-badge.good { background: rgba(34,211,238,0.12); color: #22d3ee; border: 1px solid rgba(34,211,238,0.2); }
+.choice-offer-badge.normal { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
+.choice-offer-badge.bad { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
+.choice-none {
+  text-align: center;
+  padding: 30px 0;
+}
+.choice-none .none-icon { font-size: 48px; margin-bottom: 12px; }
+.choice-none h3 { font-size: 20px; color: #94a3b8; margin-bottom: 8px; }
+.choice-none p { color: #6b7394; font-size: 14px; }
+
+/* 结局屏幕 */
+.screen.end-good   h2 { color: #22d3ee; }
+.screen.end-normal h2 { color: #fbbf24; }
+.screen.end-none   h2 { color: #8b95b5; }
+.screen.end-bad    h2 { color: #f87171; }
+.screen.end-anxiety h2 { color: #ef4444; }
+
+.end-score {
+  font-size: 56px;
+  font-weight: 800;
+  margin: 12px 0;
+  line-height: 1.1;
+}
+.end-score.good   { color: #22d3ee; }
+.end-score.normal { color: #fbbf24; }
+.end-score.none   { color: #6b7394; }
+.end-score.bad    { color: #f87171; }
+.end-score.anxiety { color: #ef4444; }
+
+.end-desc {
+  font-size: 15px;
+  color: #94a3b8;
+  margin: 8px 0 24px;
+  max-width: 480px;
+  line-height: 1.7;
+}
+
+.end-stats {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.end-stat-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 12px 20px;
+  min-width: 80px;
+}
+.end-stat-item .num {
+  font-size: 24px;
+  font-weight: 700;
+  color: #e8edf7;
+}
+.end-stat-item .lbl {
+  font-size: 12px;
+  color: #6b7394;
+  margin-top: 2px;
+}
+
+/* ============================
+   Hidden helper
+   ============================ */
+.hidden { display: none !important; }
+
+/* ============================
+   动画
+   ============================ */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================
+   响应式
+   ============================ */
+@media (max-width: 480px) {
+  .game-container {
+    padding: 16px 14px 20px;
+    border-radius: 16px;
+  }
+  .header h1 { font-size: 20px; }
+  .status-item { padding: 8px 10px; min-width: 70px; }
+  .status-item .value { font-size: 18px; }
+  .job-card { padding: 14px; }
+  .desc-item { font-size: 14px; padding: 8px 12px; }
+  .actions { gap: 8px; }
+  .btn { font-size: 14px; padding: 12px 0; }
+  .screen { padding: 24px 12px; }
+  .screen .big-icon { font-size: 48px; }
+  .screen h2 { font-size: 22px; }
+  .end-score { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="game-container" id="app">
+  <!-- 开始界面 -->
+  <div class="screen" id="startScreen">
+    <div class="big-icon">📋</div>
+    <h2>投简历大冒险</h2>
+    <p>
+      你是一名求职者，在 7 天内寻找心仪的工作。<br>
+      每天有 <strong>3 个职位</strong>推荐给你，每个含 3 条描述。<br>
+      判断信号，选择<strong>投递</strong>还是<strong>跳过</strong>——<br>
+      焦虑爆表后会进入最终选择阶段！
+    </p>
+    <p style="font-size:13px;color:#6b7394;margin-top:-12px;">
+      ⚡ 好工作竞争激烈 · 焦虑到 100 触发选择阶段 · 五重结局
+    </p>
+    <button class="btn-start" onclick="startGame()">开始求职</button>
+  </div>
+
+  <!-- 游戏主界面 -->
+  <div id="gameScreen" class="hidden">
+    <div class="header">
+      <h1>投简历大冒险</h1>
+      <div class="subtitle">— 每一份简历都是一个故事 —</div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-item">
+        <div class="label">📅 天数</div>
+        <div class="value" id="dayDisplay">1 / 7</div>
+      </div>
+      <div class="status-item">
+        <div class="label">📩 今日进度</div>
+        <div class="value" id="progressDisplay">0 / 2</div>
+      </div>
+      <div class="status-item">
+        <div class="label">💪 信心</div>
+        <div class="value" id="confidenceDisplay">100</div>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-bar-fill" id="confidenceBar" style="width:100%"></div>
+        </div>
+      </div>
+      <div class="status-item">
+        <div class="label">😰 焦虑</div>
+        <div class="value" id="anxietyDisplay">0</div>
+        <div class="anxiety-bar-wrap">
+          <div class="anxiety-bar-fill" id="anxietyBar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-section">
+      <div class="day-badge">
+        <span class="day-num" id="dayBadgeNum">1</span>
+        <span id="dayBadgeText">第 1 天 · 前期</span>
+      </div>
+      <div class="job-card" id="jobCard">
+        <div class="job-title" id="jobTitle">今日职位推荐</div>
+        <div class="desc-list" id="descList">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-submit" id="btnSubmit" onclick="handleSubmit()">📩 投递简历</button>
+      <button class="btn btn-skip" id="btnSkip" onclick="handleSkip()">⏭ 跳过</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="offers-section" id="offersSection">
+      <div class="section-title">🏆 已获得 Offers</div>
+      <div class="offers-list" id="offersList"></div>
+    </div>
+  </div>
+
+  <!-- 结局界面 -->
+  <div class="screen hidden" id="endScreen">
+    <div class="big-icon" id="endIcon">🎉</div>
+    <h2 id="endTitle">结局</h2>
+    <div class="end-score" id="endScore">0</div>
+    <div class="end-desc" id="endDesc"></div>
+    <div class="end-stats" id="endStats"></div>
+    <button class="btn-start" onclick="restartGame()">🔄 再来一次</button>
+  </div>
+
+  <!-- 焦虑选择阶段 -->
+  <div class="hidden" id="choiceScreen">
+    <div class="choice-container">
+      <div class="big-icon">😰</div>
+      <h2>焦虑压垮了你！</h2>
+      <p>你的焦虑值已达极限，求职无法继续了。<br>请从已有 Offer 中选择一个接受：</p>
+      <div class="choice-offers" id="choiceOffers"></div>
+      <div class="choice-none hidden" id="choiceNone">
+        <div class="none-icon">😶</div>
+        <h3>没有任何 Offer...</h3>
+        <p>你投出的简历全部石沉大海，<br>在焦虑中结束了这段求职之旅。</p>
+      </div>
+      <button class="btn-start hidden" id="choiceNoneBtn" onclick="showAnxietyEnding()">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================
+// 描述池
+// ============================
+const DESCRIPTIONS = {
+  company: {
+    good: [
+      '行业头部上市公司，市场份额前三',
+      'BAT 级别大厂核心部门',
+      '知名外企 500 强，全球化平台',
+      '独角兽公司 C 轮融资，飞速扩张',
+      '央企/国企稳定编制，福利齐全',
+    ],
+    neutral: [
+      '中型企业，发展平稳',
+      '创业公司 A 轮，团队 30 人',
+      '传统行业转型互联网，有探索空间',
+      '子公司/事业部，独立运营',
+    ],
+    bad: [
+      '刚成立 3 个月的小微企业',
+      '频繁更换管理层，动荡不安',
+      '公司社保缴纳不透明',
+      '拖欠工资传闻不断',
+      '行业夕阳期，大量裁员',
+    ],
+  },
+  salary: {
+    good: [
+      '30K-50K · 16 薪，期权激励',
+      '25K-40K · 带薪年假 15 天',
+      '年薪 60W+，配股票',
+      '薪资高于行业 30%，每年调薪',
+      '15K-25K · 14 薪 · 弹性工作',
+    ],
+    neutral: [
+      '10K-15K · 13 薪 · 行业平均',
+      '按法律要求缴纳五险一金',
+      '薪资面议，预计行业中等水平',
+      '基本工资+绩效，浮动不大',
+    ],
+    bad: [
+      '3K-5K · 无年终奖 · 试用期不打折?',
+      '薪资低于行业平均 30%',
+      '无五险一金，需自行缴纳',
+      '工资经常延发，不稳定',
+      '以"期权"代替大部分薪资',
+    ],
+  },
+  culture: {
+    good: [
+      '965 弹性办公，不打卡',
+      '扁平化管理，工程师文化',
+      '远程办公友好，结果导向',
+      '氛围年轻活跃，定期团建',
+      '导师制度，新人成长快',
+    ],
+    neutral: [
+      '大小周，偶尔加班',
+      '混合办公，每周到岗 3 天',
+      '团队规模中等，沟通较直接',
+      '考勤严格但基本合理',
+    ],
+    bad: [
+      '996 是福报，周日强制加班',
+      'PUA 文化盛行，领导常骂人',
+      '办公室政治严重，站队文化',
+      '全年无休，随叫随到',
+      '离职率极高，团队持续换血',
+    ],
+  },
+  development: {
+    good: [
+      '核心项目主导权，技术栈前沿',
+      '完善的晋升体系，每年两次评估',
+      '与行业大牛共事，学习资源丰富',
+      '轮岗机会，跨部门发展',
+      '资助学历提升和技能培训',
+    ],
+    neutral: [
+      '参与成熟产品的维护开发',
+      '晋升通道明确但节奏较慢',
+      '技术栈相对固定，有一定学习空间',
+      '项目周期较长，稳定为主',
+    ],
+    bad: [
+      '做外包项目，无自主产品',
+      '重复性劳动，无技术成长',
+      '晋升靠关系不靠能力',
+      '没有任何培训和技术分享',
+      '项目随时可能被砍掉',
+    ],
+  },
+  benefits: {
+    good: [
+      '无限零食饮料，自有食堂',
+      '补充医疗 + 年度体检 + 健身卡',
+      '每年 10 天带薪病假',
+      '股票期权 + 全员分红',
+      '免费三餐，打车报销',
+    ],
+    neutral: [
+      '有餐补和交通补贴',
+      '年度体检，基础补充医疗',
+      '法定节假日，偶尔发福利',
+      '零食角，简单下午茶',
+    ],
+    bad: [
+      '无任何额外福利',
+      '团建自费，节假日无福利',
+      '请病假扣全勤，无年假',
+      '电脑自备，无任何补贴',
+      '加班无加班费，无调休',
+    ],
+  },
+};
+
+// ============================
+// 游戏状态
+// ============================
+let state = {};
+
+function defaultState() {
+  return {
+    day: 1,
+    maxDays: 7,
+    dailyJobs: [],
+    dailyJobIndex: 0,
+    submittedToday: 0,
+    maxDailySubmit: 3,
+    anxiety: 0,
+    maxAnxiety: 100,
+    confidence: 100,
+    minConfidence: 20,
+    maxConfidence: 100,
+    offers: [],
+    currentJob: null,
+    phase: 'early',
+    gameOver: false,
+    pendingFeedback: false,
+    inChoicePhase: false,
+  };
+}
+
+// ============================
+// 难度曲线配置
+// ============================
+const PHASE_CONFIG = {
+  early: { label: '前期', days: [1,2], goodRate: 0.15, badRate: 0.40, neutralRate: 0.45, diffMult: 0.90 },
+  mid:   { label: '中期', days: [3,5], goodRate: 0.08, badRate: 0.42, neutralRate: 0.50, diffMult: 0.75 },
+  late:  { label: '后期', days: [6,7], goodRate: 0.04, badRate: 0.46, neutralRate: 0.50, diffMult: 0.55 },
+};
+
+function getPhase(day) {
+  if (day <= 2) return 'early';
+  if (day <= 5) return 'mid';
+  return 'late';
+}
+
+// ============================
+// 工具：随机取数组元素
+// ============================
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// ============================
+// 生成单个职位
+// ============================
+function generateJob(phase) {
+  const config = PHASE_CONFIG[phase];
+  const labels = ['company', 'salary', 'culture', 'development', 'benefits'];
+
+  // 随机选 3 个标签（不重复）
+  const pickedLabels = [];
+  const shuffled = [...labels].sort(() => Math.random() - 0.5);
+  for (let i = 0; pickedLabels.length < 3 && i < shuffled.length; i++) {
+    pickedLabels.push(shuffled[i]);
+  }
+
+  // 决定职位质量
+  const r = Math.random();
+  let quality;
+  if (r < config.goodRate) quality = 'good';
+  else if (r < config.goodRate + config.neutralRate) quality = 'neutral';
+  else quality = 'bad';
+
+  // 基础通过率（好工作极低通过率，模拟激烈竞争）
+  let basePassRate;
+  if (quality === 'good') basePassRate = 0.20;
+  else if (quality === 'neutral') basePassRate = 0.35;
+  else basePassRate = 0.60;
+
+  // 竞争者人数（越好工作越多竞争，给玩家可见提示）
+  let competitors;
+  if (quality === 'good') competitors = 80 + Math.floor(Math.random() * 71); // 80-150
+  else if (quality === 'neutral') competitors = 30 + Math.floor(Math.random() * 51); // 30-80
+  else competitors = 5 + Math.floor(Math.random() * 26); // 5-30
+
+  // 生成描述
+  const descs = [];
+  if (quality === 'good') {
+    // 2-3 正面，余中性
+    const goodCount = 2 + (Math.random() < 0.5 ? 1 : 0); // 2 or 3
+    const assigned = new Array(pickedLabels.length).fill(null);
+    const indices = pickedLabels.map((_, i) => i).sort(() => Math.random() - 0.5);
+    for (let i = 0; i < goodCount && i < indices.length; i++) assigned[indices[i]] = 'good';
+    for (let i = 0; i < assigned.length; i++) {
+      if (assigned[i] === null) assigned[i] = 'neutral';
+    }
+    for (let i = 0; i < pickedLabels.length; i++) {
+      descs.push({ label: pickedLabels[i], tone: assigned[i], text: pick(DESCRIPTIONS[pickedLabels[i]][assigned[i]]) });
+    }
+  } else if (quality === 'bad') {
+    // 2-3 负面，余中性
+    const badCount = 2 + (Math.random() < 0.5 ? 1 : 0);
+    const assigned = new Array(pickedLabels.length).fill(null);
+    const indices = pickedLabels.map((_, i) => i).sort(() => Math.random() - 0.5);
+    for (let i = 0; i < badCount && i < indices.length; i++) assigned[indices[i]] = 'bad';
+    for (let i = 0; i < assigned.length; i++) {
+      if (assigned[i] === null) assigned[i] = 'neutral';
+    }
+    for (let i = 0; i < pickedLabels.length; i++) {
+      descs.push({ label: pickedLabels[i], tone: assigned[i], text: pick(DESCRIPTIONS[pickedLabels[i]][assigned[i]]) });
+    }
+  } else {
+    // 中性/模棱两可：混合信号
+    const assigned = [];
+    // 保证至少 1 个正面 1 个负面（混杂）
+    const pattern = ['good', 'bad', 'neutral'];
+    // 随机再打散
+    for (let i = 0; i < pickedLabels.length; i++) {
+      // 给每个位置分配 tone，保证有混合
+      if (i === 0) assigned.push('good');
+      else if (i === 1) assigned.push('bad');
+      else assigned.push(pick(['good','neutral','bad']));
+    }
+    // 打乱
+    assigned.sort(() => Math.random() - 0.5);
+    for (let i = 0; i < pickedLabels.length; i++) {
+      descs.push({ label: pickedLabels[i], tone: assigned[i], text: pick(DESCRIPTIONS[pickedLabels[i]][assigned[i]]) });
+    }
+  }
+
+  // 职位质量评分（降低范围，让高分 offer 更稀有）
+  let qualityScore;
+  if (quality === 'good') qualityScore = 50 + Math.floor(Math.random() * 25); // 50-74
+  else if (quality === 'neutral') qualityScore = 25 + Math.floor(Math.random() * 25); // 25-49
+  else qualityScore = 5 + Math.floor(Math.random() * 20); // 5-24
+
+  // 信心值增量影响
+  const confidenceDelta = quality === 'good' ? 5 : (quality === 'bad' ? -10 : 0);
+
+  return {
+    quality,
+    qualityScore,
+    basePassRate,
+    competitors,
+    confidenceDelta,
+    descs,
+    phase,
+    labelName: quality === 'good' ? '优质' : (quality === 'neutral' ? '中等' : '较差'),
+  };
+}
+
+// ============================
+// 概率判定（含竞争系数）
+// ============================
+function rollForJob(job, confidence) {
+  const config = PHASE_CONFIG[job.phase];
+  const confMult = confidence / 100;
+  // 竞争系数：竞争者越多通过率越低。基准 50 人，每多 1 人降 0.3%
+  const compFactor = Math.max(0.3, Math.min(1.5, 100 / (job.competitors + 20)));
+  const passRate = job.basePassRate * confMult * config.diffMult * compFactor;
+  const roll = Math.random();
+  return { passed: roll < passRate, passRate: Math.min(passRate, 1), roll };
+}
+
+// ============================
+// 结局判定
+// ============================
+const ENDING_INFO = {
+  good:   { icon: '🎉', title: '恭喜！拿到心仪 Offer！',       cls: 'good' },
+  normal: { icon: '🤔', title: '还行，有个保底 Offer',         cls: 'normal' },
+  none:   { icon: '😶', title: '未收到任何 Offer',             cls: 'none' },
+  bad:    { icon: '💀', title: '糟糕的 Offer，进退两难',       cls: 'bad' },
+  anxiety:{ icon: '💔', title: '焦虑压垮了你',                 cls: 'anxiety' },
+};
+
+const ENDING_DESC = {
+  good:  '你凭借精准的判断和果断的决策，在众多机会中抓住了最优质的那个。\n这份工作不仅薪资丰厚、发展前景广阔，还完美契合你的职业规划。\n新的征程，从一份令人心动的 Offer 开始！',
+  normal:'你拿到了一份还算可以的 Offer，虽然不是最理想的，但也算有个保底。\n薪资和平台都在中等水平，发展空间有限，但至少是个新的起点。\n或许下一份工作，会更接近你想要的样子。',
+  none:  '你过于谨慎，迟迟没有出手；或者运气不佳，投出的简历石沉大海。\n7 天过去了，你手里没有任何 Offer。\n求职季还没有结束——整理心情，重新出发吧。',
+  bad:   '你病急乱投医，接受了一份明显有问题的 Offer。\n入职后发现公司拖欠工资、文化 toxic、毫无成长可言。\n你后悔没有仔细分辨那些危险信号——这将是一段艰难的经历。',
+  anxiety:'你每天都在焦虑中度过……\n投出的简历石沉大海，每一次失败都让你更加不安。\n终于，在某个失眠的夜晚，你崩溃了。\n\nWE GOT NONE.....',
+};
+
+// ============================
+// 渲染函数
+// ============================
+const labelNames = { company: '公司', salary: '薪资', culture: '文化', development: '发展', benefits: '福利' };
+
+function renderGame() {
+  const s = state;
+  // 状态栏
+  document.getElementById('dayDisplay').textContent = `${s.day} / ${s.maxDays}`;
+  document.getElementById('progressDisplay').textContent = `${s.submittedToday} / ${s.maxDailySubmit}`;
+
+  // 信心
+  const confEl = document.getElementById('confidenceDisplay');
+  confEl.textContent = s.confidence;
+  confEl.className = 'value' + (s.confidence <= 40 ? ' danger' : s.confidence <= 70 ? ' warning' : ' good');
+  const cBar = document.getElementById('confidenceBar');
+  const cPct = (s.confidence / s.maxConfidence) * 100;
+  cBar.style.width = cPct + '%';
+  cBar.style.background = s.confidence <= 40 ? '#f87171' : s.confidence <= 70 ? '#fbbf24' : '#34d399';
+
+  // 焦虑值
+  const anxEl = document.getElementById('anxietyDisplay');
+  anxEl.textContent = s.anxiety;
+  anxEl.className = 'value' + (s.anxiety >= 70 ? ' danger' : s.anxiety >= 40 ? ' warning' : ' good');
+  const aBar = document.getElementById('anxietyBar');
+  const aPct = (s.anxiety / s.maxAnxiety) * 100;
+  aBar.style.width = aPct + '%';
+  aBar.style.background = s.anxiety >= 70 ? '#ef4444' : s.anxiety >= 40 ? '#fbbf24' : '#f59e0b';
+
+  // 天数徽章
+  const ph = PHASE_CONFIG[s.phase];
+  document.getElementById('dayBadgeNum').textContent = s.day;
+  const jobNum = s.dailyJobIndex + 1;
+  document.getElementById('dayBadgeText').textContent = `第 ${s.day} 天 · ${ph.label} · 职位 ${jobNum}/${s.maxDailySubmit}`;
+
+  // 职位描述
+  if (s.currentJob) {
+    const job = s.currentJob;
+    const list = document.getElementById('descList');
+    list.innerHTML = '';
+    job.descs.forEach(d => {
+      const icons = { good: '✅', neutral: '⚪', bad: '⚠️' };
+      const div = document.createElement('div');
+      div.className = `desc-item ${d.tone}`;
+      div.innerHTML = `<span class="icon">${icons[d.tone] || '•'}</span><span class="text"><strong>${labelNames[d.label] || d.label}：</strong>${d.text}</span>`;
+      list.appendChild(div);
+    });
+
+    // 竞争者人数提示
+    const compDiv = document.createElement('div');
+    compDiv.style.cssText = 'margin-top: 12px; padding: 8px 14px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 8px;';
+    const comp = job.competitors;
+    let compColor, compIcon, compLabel;
+    if (comp >= 80) { compColor = '#f87171'; compIcon = '🔥'; compLabel = '竞争异常激烈'; }
+    else if (comp >= 40) { compColor = '#fbbf24'; compIcon = '⚡'; compLabel = '竞争较激烈'; }
+    else { compColor = '#34d399'; compIcon = '💤'; compLabel = '竞争平缓'; }
+    compDiv.style.background = compColor + '12';
+    compDiv.style.border = '1px solid ' + compColor + '25';
+    compDiv.style.color = compColor;
+    compDiv.innerHTML = `<span>${compIcon}</span><span><strong>${comp}</strong> 人投递 · ${compLabel}</span>`;
+    list.appendChild(compDiv);
+  }
+
+  // 按钮状态
+  const canAct = !s.pendingFeedback && !s.gameOver;
+  const canSubmit = canAct && s.submittedToday < s.maxDailySubmit;
+  document.getElementById('btnSubmit').disabled = !canSubmit;
+  document.getElementById('btnSkip').disabled = !canAct;
+
+  // 反馈区隐藏（仅在无待处理反馈时隐藏）
+  if (!s.pendingFeedback) {
+    document.getElementById('feedback').className = 'feedback';
+  }
+
+  // offers
+  renderOffers();
+}
+
+function renderOffers() {
+  const container = document.getElementById('offersList');
+  container.innerHTML = '';
+  state.offers.forEach(o => {
+    const chip = document.createElement('span');
+    chip.className = `offer-chip ${o.quality}`;
+    const stars = o.score >= 70 ? '⭐⭐⭐' : o.score >= 40 ? '⭐⭐' : '⭐';
+    chip.innerHTML = `<span>🏢 ${o.companyName || '某公司'}</span><span class="star">${stars}</span><span class="rating">${o.score}</span>`;
+    container.appendChild(chip);
+  });
+}
+
+function showFeedback(type, message, detail) {
+  const el = document.getElementById('feedback');
+  el.className = 'feedback show ' + type;
+  const icons = { success: '✅', fail: '❌', skip: '⏭️' };
+  el.innerHTML = `<div><span class="fb-icon">${icons[type] || ''}</span>${message}</div>${detail ? `<div class="fb-detail">${detail}</div>` : ''}<button class="btn-continue" onclick="continueAfterFeedback()">继续 ▶</button>`;
+}
+
+// ============================
+// 游戏逻辑
+// ============================
+function startGame() {
+  state = defaultState();
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('choiceScreen').classList.add('hidden');
+  startNewDay();
+}
+
+/** 生成当天 3 个职位 */
+function generateDailyJobs(day) {
+  const phase = getPhase(day);
+  const jobs = [];
+  for (let i = 0; i < 3; i++) {
+    jobs.push(generateJob(phase));
+  }
+  return jobs;
+}
+
+/** 开始新的一天 */
+function startNewDay() {
+  const s = state;
+  if (s.day > s.maxDays) { enterChoicePhase(); return; }
+  s.phase = getPhase(s.day);
+  s.dailyJobs = generateDailyJobs(s.day);
+  s.dailyJobIndex = 0;
+  s.submittedToday = 0;
+  s.currentJob = s.dailyJobs[0];
+  s.pendingFeedback = false;
+  renderGame();
+}
+
+/** 前进到下一个职位，或下一天 */
+function advanceToNextJob() {
+  const s = state;
+  s.dailyJobIndex++;
+  if (s.dailyJobIndex >= 3) {
+    s.day++;
+    startNewDay();
+  } else {
+    s.currentJob = s.dailyJobs[s.dailyJobIndex];
+    s.pendingFeedback = false;
+    renderGame();
+  }
+}
+
+function handleSubmit() {
+  const s = state;
+  if (s.pendingFeedback || s.gameOver) return;
+  if (s.submittedToday >= s.maxDailySubmit) return;
+
+  const job = s.currentJob;
+  if (!job) return;
+
+  const result = rollForJob(job, s.confidence);
+  s.submittedToday++;
+  s.pendingFeedback = true;
+
+  if (result.passed) {
+    const companyName = job.descs.find(d => d.label === 'company');
+    const cName = companyName ? companyName.text.substring(0, 12) + '…' : '某公司';
+    const offer = {
+      score: job.qualityScore,
+      quality: job.quality,
+      companyName: cName,
+      day: s.day,
+      competitors: job.competitors,
+    };
+    s.offers.push(offer);
+    s.confidence = Math.min(s.maxConfidence, s.confidence + 5);
+    s.anxiety = Math.max(0, s.anxiety - 8);
+    showFeedback('success', `🎉 恭喜通过面试！获得 ${cName} 的 Offer！`, `质量评分 ${job.qualityScore} · 竞争者 ${job.competitors} 人 · 焦虑 -8`);
+    renderGame();
+  } else {
+    s.confidence = Math.max(s.minConfidence, s.confidence - 10);
+    s.anxiety = Math.min(s.maxAnxiety, s.anxiety + 12);
+    const passPct = Math.round(result.passRate * 100);
+    showFeedback('fail', `😞 投递失败，没有收到面试邀请`, `通过率 ${passPct}% · 竞争者 ${job.competitors} 人 · 焦虑 +12`);
+    renderGame();
+  }
+}
+
+/** 跳过 → 显示反馈（焦虑+3）→ 继续按钮进入下一职位 */
+function handleSkip() {
+  const s = state;
+  if (s.pendingFeedback || s.gameOver) return;
+
+  s.anxiety = Math.min(s.maxAnxiety, s.anxiety + 3);
+  s.pendingFeedback = true;
+
+  showFeedback('skip', '⏭️ 跳过了这个职位，等待下一个机会', `焦虑 +3（因犹豫不决）`);
+
+  renderGame();
+}
+
+function continueAfterFeedback() {
+  const s = state;
+  // 检查焦虑是否爆表（在 feedback 中可能已触发）
+  if (s.anxiety >= s.maxAnxiety) {
+    enterChoicePhase();
+    return;
+  }
+  advanceToNextJob();
+}
+
+// 键盘快捷键
+document.addEventListener('keydown', function(e) {
+  const s = state;
+  if (s.gameOver || s.inChoicePhase) return;
+
+  if ((e.key === 'Enter' || e.key === ' ') && s.pendingFeedback) {
+    e.preventDefault();
+    continueAfterFeedback();
+  }
+  if (e.key === 'Enter' && !s.pendingFeedback && !s.gameOver) {
+    if (s.submittedToday < s.maxDailySubmit) handleSubmit();
+    else handleSkip();
+  }
+});
+
+// ============================
+// 焦虑选择阶段
+// ============================
+/** 进入选择阶段 — 焦虑爆表时触发 */
+function enterChoicePhase() {
+  const s = state;
+  s.gameOver = true;
+  s.inChoicePhase = true;
+
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('choiceScreen').classList.remove('hidden');
+
+  const container = document.getElementById('choiceOffers');
+  const noneDiv = document.getElementById('choiceNone');
+  const noneBtn = document.getElementById('choiceNoneBtn');
+
+  container.innerHTML = '';
+
+  if (s.offers.length === 0) {
+    container.classList.add('hidden');
+    noneDiv.classList.remove('hidden');
+    noneBtn.classList.remove('hidden');
+    return;
+  }
+
+  container.classList.remove('hidden');
+  noneDiv.classList.add('hidden');
+  noneBtn.classList.add('hidden');
+
+  // 按分数从高到低排序展示
+  const sorted = [...s.offers].sort((a, b) => b.score - a.score);
+  sorted.forEach((offer, idx) => {
+    const originalIdx = s.offers.indexOf(offer);
+    const card = document.createElement('div');
+    card.className = 'choice-offer-card';
+    card.onclick = function() { selectOffer(originalIdx); };
+
+    const scoreClass = offer.score >= 70 ? 'high' : offer.score >= 40 ? 'mid' : 'low';
+    const badgeClass = offer.quality;
+    const badgeLabel = offer.quality === 'good' ? '优质' : offer.quality === 'neutral' ? '中等' : '较差';
+
+    card.innerHTML = `
+      <div class="choice-offer-score ${scoreClass}">${offer.score}</div>
+      <div class="choice-offer-info">
+        <div class="choice-offer-company">🏢 ${offer.companyName || '某公司'}</div>
+        <div class="choice-offer-meta">第 ${offer.day} 天获得 · 竞争者 ${offer.competitors} 人</div>
+      </div>
+      <div class="choice-offer-badge ${badgeClass}">${badgeLabel}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+/** 玩家选择了某个 Offer */
+function selectOffer(index) {
+  const s = state;
+  const chosen = s.offers[index];
+  document.getElementById('choiceScreen').classList.add('hidden');
+
+  // 根据所选 Offer 的分数决定结局
+  let endingType;
+  if (chosen.score >= 70) endingType = 'good';
+  else if (chosen.score >= 40) endingType = 'normal';
+  else endingType = 'bad';
+
+  showEnding(endingType, chosen.score);
+}
+
+/** 焦虑结局 — 无 Offer 可选 */
+function showAnxietyEnding() {
+  document.getElementById('choiceScreen').classList.add('hidden');
+  showEnding('anxiety', 0);
+}
+
+/** 展示最终结局画面 */
+function showEnding(type, score) {
+  const s = state;
+  const info = ENDING_INFO[type];
+
+  document.getElementById('endScreen').classList.remove('hidden');
+
+  document.getElementById('endIcon').textContent = info.icon;
+  document.getElementById('endTitle').textContent = info.title;
+  const scoreEl = document.getElementById('endScore');
+  scoreEl.textContent = type === 'anxiety' ? '💔' : score;
+  scoreEl.className = 'end-score ' + info.cls;
+
+  // 结束描述文字 — 根据实际获得的 offers 动态调整
+  let desc = ENDING_DESC[type];
+  if (type === 'anxiety') {
+    if (s.offers.length > 0) {
+      desc = '你本来有机会的……\n但焦虑让你无法冷静思考，最终做出了仓促的决定。\n\n在无尽的懊悔中，一切化为乌有。\n\nWE GOT NONE.....';
+    } else {
+      desc = '你每天都在焦虑中度过……\n投出的简历石沉大海，每一次失败都让你更加不安。\n终于，在某个失眠的夜晚，你崩溃了。\n\nWE GOT NONE.....';
+    }
+  }
+  // 根据实际获得的 offer 数量调整 none 结局描述
+  if (type === 'none') {
+    desc = `你过于谨慎，迟迟没有出手；或者运气不佳，投出的简历石沉大海。\n7 天过去了，你手里没有任何 Offer。\n求职季还没有结束——整理心情，重新出发吧。`;
+  }
+  document.getElementById('endDesc').textContent = desc;
+
+  const statsEl = document.getElementById('endStats');
+  statsEl.innerHTML = `
+    <div class="end-stat-item"><div class="num">${s.offers.length}</div><div class="lbl">获得 Offer</div></div>
+    <div class="end-stat-item"><div class="num">${s.anxiety}</div><div class="lbl">最终焦虑</div></div>
+    <div class="end-stat-item"><div class="num">${s.confidence}</div><div class="lbl">最终信心</div></div>
+  `;
+
+  const endScreen = document.getElementById('endScreen');
+  const clsMap = { good: 'end-good', normal: 'end-normal', none: 'end-none', bad: 'end-bad', anxiety: 'end-anxiety' };
+  endScreen.className = 'screen ' + (clsMap[type] || 'end-none');
+}
+
+function restartGame() {
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('choiceScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+window.__state = state;
+</script>
+</body>
+</html>
